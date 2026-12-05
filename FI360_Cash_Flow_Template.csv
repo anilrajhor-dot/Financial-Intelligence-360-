@@ -1,0 +1,15 @@
+﻿Head,Code,FY2021,FY2022,FY2023,FY2024,FY2025
+Summary,
+Cash flow from operating activities,cfo
+Cash flow from investing activities,cfi
+Cash flow from financing activities,cff
+Opening cash balance,openingCash
+Closing cash balance,closingCash
+Components (analysis inputs),
+Changes in working capital,wcChange
+Interest paid,interestPaid
+Tax paid,taxPaid
+Capital expenditure,capex
+Loan proceeds,loanProceeds
+Loan repayments,loanRepayments
+Dividends paid,dividendsPaid

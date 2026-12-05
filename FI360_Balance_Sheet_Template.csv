@@ -1,0 +1,42 @@
+﻿Head,Code,FY2021,FY2022,FY2023,FY2024,FY2025
+Assets — Non-current,
+Land and buildings,landBuildings
+Plant and machinery,plantMachinery
+Furniture and fixtures,furnitureFixtures
+Vehicles,vehicles
+Other tangible assets,otherTangible
+Intangible assets,intangibles
+Capital work in progress,cwip
+Investments,investmentsNC
+Long-term loans and advances,ltLoansAdv
+Deferred tax assets,dta
+Other non-current assets,otherNCA
+Assets — Current,
+Raw materials,rawMaterials
+Work in progress,wip
+Finished goods,finishedGoods
+Stock-in-trade,stockInTrade
+Inventories — total,inventoryTotal
+Trade receivables,tradeReceivables
+Cash in hand,cashInHand
+Bank balances,bankBalances
+Short-term investments,stInvestments
+Short-term loans and advances,stLoansAdv
+Prepaid expenses,prepaid
+Other current assets,otherCA
+Equity,
+Share capital,shareCapital
+Reserves and surplus,reserves
+Retained earnings,retainedEarnings
+Shareholders’ funds — as reported,sfReported
+Liabilities — Non-current,
+Long-term borrowings,ltBorrowings
+Deferred tax liabilities,dtl
+Long-term provisions,ltProvisions
+Other non-current liabilities,otherNCL
+Liabilities — Current,
+Short-term borrowings,stBorrowings
+Current maturities of long-term debt,currMatLTD
+Trade payables,tradePayables
+Other current liabilities,otherCL
+Provisions,provisionsST

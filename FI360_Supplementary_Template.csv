@@ -1,0 +1,53 @@
+﻿Head,Code,FY2021,FY2022,FY2023,FY2024,FY2025
+"Sales, purchases and balances (user-provided)",
+Credit sales,creditSales
+Cash sales,cashSales
+Credit purchases,creditPurchases
+Average inventory,avgInventory
+Average receivables,avgReceivables
+Average payables,avgPayables
+Gross block,grossBlock
+Net fixed assets,netFixedAssets
+Capital employed,capitalEmployed
+Debt and servicing (user-provided),
+Total debt,totalDebt
+Short-term debt,stDebt
+Long-term debt,ltDebt
+Other interest-bearing liabilities shown elsewhere,interestBearingOther
+Annual principal repayments,principalRepay
+Interest on term debt,interestTermDebt
+Annual interest obligations,interestObligations
+Other fixed charges,otherFixedCharges
+DSCR adjustments,dscrAdjust
+Preference share capital,prefCapital
+Preference dividend,prefDividend
+"Tax, market and equity (user-provided)",
+Tax rate,taxRate
+Number of outstanding equity shares,shares
+Weighted average number of shares,wShares
+Market share price,marketPrice
+Market capitalisation,marketCap
+Dividend per share,dps
+Eligible marketable securities,eligibleMarketable
+Investment income,investmentIncome
+Cost behaviour (user-provided),
+Variable costs,variableCosts
+Fixed costs,fixedCosts
+"Disclosures (user-provided, informational)",
+Contingent liabilities,contingent
+Related-party balances,relatedParty
+Non-recurring income,nonRecurringIncome
+Non-recurring expense,nonRecurringExpense
+Payables to MSME suppliers,msmePayables
+GST / statutory dues outstanding,gstDue
+Banks / NBFC specialised inputs,
+Gross advances / loan book,fi_advances
+Total deposits,fi_deposits
+Gross NPA,fi_gnpa
+Net NPA,fi_nnpa
+Net interest income,fi_nii
+Average interest-earning assets,fi_earningAssets
+Operating expenses,fi_opex
+Total income,fi_totalIncome
+Capital adequacy ratio,fi_crar
+Provisions held against NPAs,fi_provNPA
