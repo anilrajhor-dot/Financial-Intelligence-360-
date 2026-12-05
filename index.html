@@ -58,6 +58,17 @@ input[type=number].c{width:118px;text-align:right}input.c{width:118px;text-align
 @media(max-width:820px){#side{position:fixed;left:-270px;z-index:40;transition:left .2s}#side.open{left:0}#top .ham{display:inline-flex}#view{padding:12px}.g2,.g3,.g4{grid-template-columns:1fr}.det dl{grid-template-columns:1fr}.card{padding:12px}#top select{min-width:120px;flex:1}}
 @media print{#side,#top,.noprint,.toast,.modal{display:none!important}body{background:#fff}#view{padding:0;max-width:none}.card{box-shadow:none;border:0;padding:0}.report{border:0;padding:0;max-width:none}.report section{break-inside:auto}.report h2{break-after:avoid}.report table{break-inside:auto}.report tr{break-inside:avoid}.report .cover{break-after:page}@page{size:A4;margin:16mm 12mm 16mm 12mm;@bottom-right{content:"Page " counter(page) " of " counter(pages);font-size:9pt;color:#555}@bottom-left{content:var(--footer-left,"FINANCIAL INTELLIGENCE 360°");font-size:9pt;color:#555}}}
 @media screen{.report{overflow-x:auto;max-width:100%}.report table{display:block;max-width:100%;overflow-x:auto}.report svg{max-width:100%;height:auto}}
+#askFab{position:fixed;right:16px;bottom:16px;z-index:40;border-radius:24px;box-shadow:0 4px 14px rgba(0,0,0,.25)}
+#askBox{position:fixed;right:16px;bottom:64px;z-index:45;width:min(420px,calc(100vw - 24px));max-height:78vh;display:flex;flex-direction:column;background:var(--card,#fff);color:var(--ink);border:1px solid var(--line);border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,.3)}
+#askBox .ask-h{display:flex;justify-content:space-between;align-items:center;padding:10px 12px;border-bottom:1px solid var(--line)}
+#askLog{flex:1;overflow:auto;padding:10px 12px;min-height:120px}.ask-m{margin:6px 0}.ask-m.u{text-align:right}.ask-b{display:inline-block;max-width:92%;text-align:left;padding:8px 10px;border-radius:10px;background:var(--bg2,#eef2f7);font-size:.88rem}.ask-m.u .ask-b{background:var(--navy,#0b2a5b);color:#fff}
+#askBox .ask-f{padding:8px 12px;border-top:1px solid var(--line)}#askQ{width:100%}
+@media print{#askFab,#askBox{display:none!important}}
+a.rl{color:var(--navy);text-decoration:underline dotted;cursor:pointer;font-weight:600}a.rl:hover{text-decoration:underline}
+#spkFab{position:fixed;right:96px;bottom:16px;z-index:40;border-radius:24px;box-shadow:0 4px 14px rgba(0,0,0,.25);background:var(--card,#fff)}
+#spkBar{position:fixed;left:268px;bottom:16px;z-index:46;max-width:min(520px,calc(100vw - 24px));background:var(--card,#fff);color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:10px 12px;box-shadow:0 8px 24px rgba(0,0,0,.3)}
+@media(max-width:900px){#spkBar{left:12px;bottom:64px}}
+@media print{#spkFab,#spkBar{display:none!important}}
 
 </style>
 </head>
@@ -1837,7 +1848,7 @@ V.ratios = function () {
   return h + '</tbody></table></div></div>';
 };
 function ratioHead(A, cats, tab) { return '<h2>Financial Ratios <span class="mut sm">— ' + esc(A.co.name) + ' · ' + FI.yearLabel(A.cur) + '</span></h2><div class="tabs">' + cats.map(c => '<button data-sub="' + c + '" data-subkey="ratioTab" class="' + (c === tab ? 'on' : '') + '">' + (c === 'I' ? 'Bank/NBFC' : c + '. ' + FI.CATS[c].replace(' Ratios', '').replace(' and Leverage', '').replace(' and Efficiency', '').replace(' and Coverage', '')) + '</button>').join('') + '<button data-sub="special" data-subkey="ratioTab" class="' + (tab === 'special' ? 'on' : '') + '">Statements analysis</button></div>'; }
-ACT.toggleRatio = (el, e) => { if (e.target.closest('.ic')) return; const id = el.dataset.id, row = $('#det-' + id); if (!row) return; if (row.classList.contains('hide')) { row.firstElementChild.innerHTML = ratioDetail(id); row.classList.remove('hide'); } else row.classList.add('hide'); };
+ACT.toggleRatio = (el, e) => { if (e.target.closest('.ic') || e.target.closest('.rl')) return; const id = el.dataset.id, row = $('#det-' + id); if (!row) return; if (row.classList.contains('hide')) { row.firstElementChild.innerHTML = ratioDetail(id); row.classList.remove('hide'); } else row.classList.add('hide'); };
 function ratioDetail(id) {
   const A = APP.A(), co = A.co, d = FI.DEFS[id], r = rv(A, id), it = FI.interpret(id, A), t = A.trend[id], b = A.bench[id], pr = A.prevKey ? rv(A, id, A.prevKey) : null;
   const bm = []; if (b.banking) bm.push('Banking reference: ' + (b.banking.min !== undefined ? 'minimum ' + b.banking.min : 'maximum ' + b.banking.max)); if (b.industry) bm.push('Industry benchmark: ' + f2(b.industry.value) + ' (' + esc(b.industry.source || 'source not stated') + ', ' + esc(b.industry.period || 'period not stated') + ')'); if (b.internal) bm.push('Internal target: ' + f2(b.internal.value)); const th = A.S.thresholds[id]; if (th) bm.push('User-defined thresholds: ' + Object.keys(th).map(k => k + ' ' + th[k]).join(', '));
@@ -1854,6 +1865,7 @@ function ratioDetail(id) {
   if (r.notes && r.notes.length || r.note) h += '<dt>Disclosures</dt><dd class="sm">' + esc([r.note].concat(r.notes || []).filter((x, i, a) => x && a.indexOf(x) === i).join(' ')) + '</dd>';
   return h + '</dl></div>';
 }
+APP.ratioDetail = ratioDetail;
 function specialView(A) {
   const co = A.co, ys = A.showKeys, d = A.D[A.cur]; let h = '';
   // DuPont
@@ -2035,6 +2047,18 @@ APP.whatIfRun = function () {
   h += '<div class="card"><h3>Impact summary</h3><div class="grid g2">' + imp('Liquidity', ['CR', 'QR', 'WC']) + imp('Profitability', ['GPM', 'EBITDAM', 'NPM', 'ROCE', 'ROE']) + imp('Leverage', ['DE', 'TOL_TNW', 'DEBT_EBITDA']) + imp('Repayment capacity', ['ICR', 'DSCR', 'CFNP']) + '</div></div>';
   out.innerHTML = h;
 };
+
+/* Click any ratio name, anywhere: formula + figures taken + calculation */
+ACT.ratioPop = el => { const A = APP.A(); if (!A) return; const id = el.dataset.id, d = FI.DEFS[id]; if (!d) return; APP.modal('<div style="display:flex;justify-content:space-between;align-items:center"><h3 style="margin:0">' + esc(d.n) + ' — formula and figures used</h3><button class="btn s" data-close aria-label="Close">✕</button></div>' + ratioDetail(id) + '<div style="text-align:right;margin-top:10px"><button class="btn" data-act="speakModal">🔊 Read aloud</button> <button class="btn p" data-close>Close</button></div>', true); };
+const nameToId = {}; FI.ORDER.forEach(id => { nameToId[FI.DEFS[id].n] = id; });
+const names = Object.keys(nameToId).sort((a, b) => b.length - a.length);
+APP.linkRatios = function () {
+  const v = $('#view'); if (!v || ['ratios', 'dashboard', 'comparative', 'benchmark', 'banker', 'business', 'investor', 'whatif', 'diagnosis', 'actions'].indexOf(APP.view) < 0) return;
+  const w = document.createTreeWalker(v, NodeFilter.SHOW_TEXT, null); const nodes = []; while (w.nextNode()) nodes.push(w.currentNode);
+  nodes.forEach(n => { const t = n.nodeValue; if (!t || t.trim().length < 3) return; const p = n.parentElement; if (!p || p.closest('.det, a, button, .rl, option, select, textarea, input, script, style, svg, h2, h3, h4, tr.clk, .tabs, .legend, .modal, .note')) return; const tt = t.trim();
+    const nm = names.find(x => tt === x || tt.indexOf(x + ':') === 0); if (!nm) return; const i = t.indexOf(nm); const a = document.createElement('a'); a.href = '#'; a.className = 'rl'; a.dataset.act = 'ratioPop'; a.dataset.id = nameToId[nm]; a.title = 'Click for formula and figures used'; a.textContent = nm; const after = document.createTextNode(t.slice(i + nm.length)); n.nodeValue = t.slice(0, i); p.insertBefore(a, n.nextSibling); p.insertBefore(after, a.nextSibling); });
+};
+const _render = APP.render; APP.render = function () { _render(); try { APP.linkRatios(); } catch (e) { console.error(e); } };
 })(typeof window !== 'undefined' ? window : globalThis);
 
 /* FINANCIAL INTELLIGENCE 360° — import wizard, reports, settings/help, backup, optional AI, boot */
@@ -2241,6 +2265,7 @@ const HELP = [
   ['Indian provisions', 'Financial year April–March, lakh/crore digit grouping (switchable), Schedule III balance-sheet heads, and MSME/GST information fields are supported. Bank/NBFC mode adds GNPA, NNPA, PCR, NIM, cost-to-income, credit-deposit ratio and CRAR, which are entered as reported.'],
   ['Limits of the analysis', 'Ratios describe the past figures you enter. They cannot capture management quality, security, industry outlook, fraud or events after the balance-sheet date. Treat every output as decision support for a qualified person, not a decision.']
 ];
+APP.HELP = HELP;
 V.settings = function () {
   const S = APP.S; const tab = APP.sub.settingsTab || 'general'; const tabs = [['general', 'General'], ['scoring', 'Scoring weights'], ['ai', 'AI (optional)'], ['data', 'Backup and data'], ['formulas', 'Formula library'], ['help', 'Help'], ['about', 'Privacy and about']];
   let h = '<h2>Settings and Help</h2><div class="tabs">' + tabs.map(t => '<button data-sub="' + t[0] + '" data-subkey="settingsTab" class="' + (t[0] === tab ? 'on' : '') + '">' + t[1] + '</button>').join('') + '</div>';
@@ -2325,6 +2350,126 @@ APP.boot = async function () {
   if (window.matchMedia && !navigator.onLine === false) { }
 };
 if (typeof document !== 'undefined') { if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => APP.boot()); else APP.boot(); }
+})(typeof window !== 'undefined' ? window : globalThis);
+
+/* FINANCIAL INTELLIGENCE 360° — "Ask" assistant: offline help search + optional AI chat */
+(function (root) {
+'use strict';
+const FI = root.FI, APP = root.APP; const $ = APP.$, esc = APP.esc; const f2 = (v, d) => FI.fmtN(v, d === undefined ? 2 : d);
+const strip = h => String(h).replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim();
+APP.chat = [];
+const STOP = new Set('the a an of to in is it and or for on how do i my what why can does with this that are be as at by from about me you'.split(' '));
+const words = s => String(s).toLowerCase().replace(/[^a-z0-9 ]+/g, ' ').split(' ').filter(w => w.length > 1 && !STOP.has(w));
+/* Offline answer: best-matching help topics and ratio explanations */
+function offline(q) {
+  const qw = words(q); if (!qw.length) return 'Type a question, for example “how do I import an Excel file?” or “what does DSCR mean?”.';
+  const hits = [];
+  (APP.HELP || []).forEach(t => { const txt = (t[0] + ' ' + strip(t[1])).toLowerCase(); let s = 0; qw.forEach(w => { if (t[0].toLowerCase().indexOf(w) >= 0) s += 3; if (txt.indexOf(w) >= 0) s += 1; }); if (s) hits.push({ s, kind: 'help', t }); });
+  FI.ORDER.forEach(id => { const d = FI.DEFS[id]; const nm = (d.n + ' ' + id).toLowerCase(); let s = 0; qw.forEach(w => { if (nm.indexOf(w) >= 0) s += 4; else if ((d.f || '').toLowerCase().indexOf(w) >= 0) s += 1; }); if (s >= 4) hits.push({ s, kind: 'ratio', id }); });
+  hits.sort((a, b) => b.s - a.s); const top = hits.slice(0, 3); if (!top.length) return 'I could not find that in the built-in help. Try other words, open Settings → Help, or (if enabled in Settings → AI) press “Ask AI”.';
+  return top.map(h => { if (h.kind === 'help') return '<b>' + esc(h.t[0]) + '</b><br>' + h.t[1]; const i = FI.info(h.id); return '<b>' + esc(i.name) + '</b><br>' + esc(i.meaning) + '<br><i>Formula:</i> <code>' + esc(i.formula) + '</code><br><i>Reading:</i> ' + esc(i.interpretation); }).join('<hr>');
+}
+const GUIDE = 'FINANCIAL INTELLIGENCE 360° is an offline browser app. Screens: Dashboard, Company Profile, Financial Statement Input (manual, Excel/CSV, text PDF import), Statement Validation, Financial Ratios (87 ratios, click a row for details), Comparative Analysis, Industry Benchmarking (no benchmarks are preloaded), Banker, Business and Investor Analysis, Financial Diagnosis, Corrective Action Plan, What-if Analysis, Final Reports (print to PDF, HTML, Excel, CSV), Settings and Help (weights, DSCR method, backup, optional AI). Scores are internal indicators, not ratings. Help topics: ' + '';
+function summary(named) {
+  const A = APP.A(); if (!A) return 'No company with statements is selected.';
+  const L = [named ? 'Company: ' + A.co.name : 'Company: (name withheld)', 'Industry: ' + A.co.industry, 'Financial year analysed: ' + FI.yearLabel(A.cur) + ' (' + A.showKeys.length + ' years of data)', 'Overall indicative score: ' + (A.scores.overall === null ? 'n/a' : Math.round(A.scores.overall) + '/100') + ' (coverage ' + Math.round(A.scores.coverage * 100) + '%)'];
+  FI.ORDER.forEach(id => { const r = A.R[A.cur][id]; if (r.st !== 'OK' || ['amt', 'rs'].indexOf(FI.DEFS[id].u) >= 0) return; L.push(FI.DEFS[id].n + ': ' + f2(r.v, 2) + ' [' + FI.levelText(A.cls[id].level) + ']' + (A.trend[id] && A.trend[id].n >= 2 ? ', trend ' + A.trend[id].dir : '')); });
+  A.flags.slice(0, 8).forEach(f => L.push('Warning: ' + f.title));
+  return L.join('\n');
+}
+const sys = 'You are the in-app assistant of FINANCIAL INTELLIGENCE 360°. Answer (1) how-to questions about the app using the guide, and (2) general questions about the company using ONLY the calculated ratios and scores supplied. Be concise and balanced. Do not approve or reject credit, and do not say buy or sell; scores are not ratings. If the supplied data does not answer the question, say so. App guide: ' + GUIDE;
+function render() {
+  const box = $('#askLog'); if (!box) return;
+  box.innerHTML = APP.chat.map(m => '<div class="ask-m ' + m.r + '"><div class="ask-b">' + (m.html ? m.t : esc(m.t).replace(/\n/g, '<br>')) + '</div>' + (m.tag ? '<div class="mut sm">' + esc(m.tag) + '</div>' : '') + (m.r === 'a' ? '<button class="btn s" data-act="speakMsg">🔊</button>' : '') + '</div>').join('') || '<p class="mut">Ask how to use the app, what a ratio means, or about the selected company. Built-in help answers offline; “Ask AI” is optional.</p>';
+  box.scrollTop = box.scrollHeight;
+}
+function preview() { const q = ($('#askQ') || {}).value || ''; const el = $('#askPay'); if (el) el.textContent = 'SYSTEM: ' + sys.slice(0, 160) + '…\n\nDATA:\n' + summary($('#askName') && $('#askName').checked) + '\n\nQUESTION:\n' + q; }
+async function askAI() {
+  const S = APP.S, q = $('#askQ').value.trim(); if (!q) return;
+  if (!S.ai.enabled) { APP.chat.push({ r: 'u', t: q }, { r: 'a', t: 'AI is switched off. Enable it under Settings → AI (optional). Built-in answer:<hr>' + offline(q), html: 1 }); $('#askQ').value = ''; render(); return; }
+  if (!$('#askOk').checked) { APP.toast('Tick the consent box to send this to the AI provider.'); return; } if (!APP.aiKey) { APP.toast('Enter your API key under Settings → AI.'); return; } if (!S.ai.model) { APP.toast('Enter a model name under Settings → AI.'); return; }
+  const user = summary($('#askName').checked) + '\n\nQuestion: ' + q; APP.chat.push({ r: 'u', t: q }); $('#askQ').value = ''; APP.chat.push({ r: 'a', t: 'Thinking…', tag: '' }); render(); const slot = APP.chat[APP.chat.length - 1];
+  const hist = APP.chat.filter(m => m !== slot).slice(-7, -1).filter(m => !m.html && m.t !== 'Thinking…').map(m => ({ role: m.r === 'u' ? 'user' : 'assistant', content: m.t }));
+  try {
+    let res, txt; const msgs = hist.concat([{ role: 'user', content: user }]);
+    if (S.ai.provider === 'anthropic') { res = await fetch(S.ai.endpoint, { method: 'POST', headers: { 'content-type': 'application/json', 'x-api-key': APP.aiKey, 'anthropic-version': '2023-06-01', 'anthropic-dangerous-direct-browser-access': 'true' }, body: JSON.stringify({ model: S.ai.model, max_tokens: 900, system: sys, messages: msgs }) }); const j = await res.json(); if (!res.ok) throw new Error((j.error && j.error.message) || res.status); txt = (j.content || []).map(c => c.text || '').join('\n'); }
+    else { res = await fetch(S.ai.endpoint, { method: 'POST', headers: { 'content-type': 'application/json', authorization: 'Bearer ' + APP.aiKey }, body: JSON.stringify({ model: S.ai.model, messages: [{ role: 'system', content: sys }].concat(msgs) }) }); const j = await res.json(); if (!res.ok) throw new Error((j.error && j.error.message) || res.status); txt = j.choices && j.choices[0] && j.choices[0].message.content; }
+    slot.t = txt || '(empty response)'; slot.tag = 'AI-generated — verify before relying on it.';
+  } catch (e) { slot.t = 'The AI request failed: ' + e.message + '. Nothing else was sent. Built-in answer:<br>' + offline(q); slot.html = 1; }
+  render();
+}
+APP.openAsk = function () {
+  if ($('#askBox')) { $('#askBox').remove(); return; }
+  const S = APP.S; const d = document.createElement('div'); d.id = 'askBox';
+  d.innerHTML = '<div class="ask-h"><b>Ask — help &amp; company questions</b><button class="btn s" id="askX" aria-label="Close">✕</button></div><div id="askLog"></div><div class="ask-f"><textarea id="askQ" rows="2" placeholder="e.g. How do I import Excel? Why is the current ratio weak?"></textarea><div class="sm" style="margin:4px 0"><button class="btn s p" id="askOff">Answer from built-in help</button> <button class="btn s" id="askAi">✨ Ask AI' + (S.ai.enabled ? '' : ' (off)') + '</button> <button class="btn s" id="askClr">Clear</button></div><details class="sm"><summary>What an AI request would send</summary><label><input type="checkbox" id="askName"> include company name</label><pre id="askPay" style="white-space:pre-wrap;max-height:140px;overflow:auto;font-size:.72rem"></pre><label><input type="checkbox" id="askOk"> I consent to send exactly this text to my AI provider (' + esc(S.ai.endpoint) + ').</label><div class="mut">Only calculated ratios and scores are sent — never the statements. Key stays in memory.</div></details></div>';
+  document.body.appendChild(d); render(); preview();
+  $('#askX').onclick = () => d.remove(); $('#askClr').onclick = () => { APP.chat = []; render(); };
+  $('#askQ').oninput = preview; $('#askName').onchange = preview; $('#askQ').onkeydown = e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); $('#askOff').click(); } };
+  $('#askOff').onclick = () => { const q = $('#askQ').value.trim(); if (!q) return; APP.chat.push({ r: 'u', t: q }, { r: 'a', t: offline(q), html: 1, tag: 'Built-in help — answered on this device.' }); $('#askQ').value = ''; render(); preview(); };
+  $('#askAi').onclick = askAI; $('#askQ').focus();
+};
+APP.acts.ask = () => APP.openAsk();
+APP.addAskButton = function () { if ($('#askFab')) return; const b = document.createElement('button'); b.id = 'askFab'; b.className = 'btn p noprint'; b.textContent = '💬 Ask'; b.title = 'Ask for help or about the company'; b.setAttribute('data-act', 'ask'); document.body.appendChild(b); };
+const _boot = APP.boot; APP.boot = async function () { await _boot(); APP.addAskButton(); };
+})(typeof window !== 'undefined' ? window : globalThis);
+
+/* FINANCIAL INTELLIGENCE 360° — read-aloud (browser speech synthesis; works offline if the device has an installed voice) */
+(function (root) {
+'use strict';
+const APP = root.APP; const $ = APP.$, esc = APP.esc;
+const SP = APP.speak = { q: [], i: 0, on: false, paused: false, token: 0 };
+const ok = () => typeof speechSynthesis !== 'undefined' && typeof SpeechSynthesisUtterance !== 'undefined';
+const clean = t => String(t).replace(/÷/g, ' divided by ').replace(/×/g, ' times ').replace(/−/g, ' minus ').replace(/≥/g, ' at least ').replace(/≤/g, ' at most ').replace(/▲/g, ' up ').replace(/▼/g, ' down ').replace(/▬/g, ' flat ').replace(/→/g, ' to ').replace(/≈/g, ' about ').replace(/[°·•✨💬🔊✕]/g, ' ').replace(/(\d)x\b/g, '$1 times').replace(/%/g, ' percent').replace(/\bRs\b/g, 'rupees').replace(/\bNM\b/g, 'not meaningful').replace(/\bDSCR\b/g, 'D S C R').replace(/\bPAT\b/g, 'P A T').replace(/\bEBITDA\b/g, 'E B I T D A').replace(/\bEBIT\b/g, 'E B I T').replace(/\bROCE\b/g, 'R O C E').replace(/—/g, ', ').replace(/\s+/g, ' ').trim();
+const BLOCK = 'DIV,P,UL,OL,TABLE,H1,H2,H3,H4,SECTION,DL,DETAILS,ASIDE,NAV,FORM';
+const SKIP = new Set(['SVG', 'BUTTON', 'SELECT', 'INPUT', 'TEXTAREA', 'STYLE', 'SCRIPT', 'OPTION', 'CANVAS']);
+const hidden = n => n.classList && (n.classList.contains('hide') || n.classList.contains('noprint') && n.id === 'askFab') || (n.getAttribute && n.getAttribute('aria-hidden') === 'true');
+function extract(root0) {
+  const out = [];
+  const tbl = t => { const hs = Array.from(t.querySelectorAll('thead th')).map(x => x.innerText.trim()); t.querySelectorAll('tbody tr').forEach(tr => { if (hidden(tr)) return; const cells = Array.from(tr.children).map(x => { const k = x.cloneNode(true); k.querySelectorAll('.ic,button,.memo,.sm.mut').forEach(e => e.remove()); return (k.textContent || '').replace(/\s+/g, ' ').trim(); }); if (!cells.some(Boolean)) return; const s = [cells[0] + '.']; cells.slice(1).forEach((c, i) => { if (!c || c === '—') return; const h = hs[i + 1]; s.push((h ? h + ': ' : '') + c); }); out.push(s.join(' ; ')); }); };
+  const walk = n => { Array.from(n.children).forEach(c => {
+    if (SKIP.has(c.tagName.toUpperCase()) || hidden(c)) return; if (c.tagName === 'TABLE') { tbl(c); return; }
+    if (/^H[1-4]$/.test(c.tagName)) { out.push(c.innerText.trim() + '.'); return; }
+    const hasBlock = Array.from(c.children).some(k => BLOCK.indexOf(k.tagName) >= 0 || k.tagName === 'LI' || k.tagName === 'DT' || k.tagName === 'DD' || k.tagName === 'SUMMARY');
+    if (hasBlock || c.tagName === 'UL' || c.tagName === 'OL' || c.tagName === 'DL') { if (c.tagName === 'DL') { const k = Array.from(c.children); for (let i = 0; i < k.length; i++) { if (k[i].tagName === 'DT') { const dd = k[i + 1] && k[i + 1].tagName === 'DD' ? k[i + 1] : null; const tb = dd && dd.querySelector('table'); out.push(k[i].innerText.trim() + ': ' + (dd ? (tb ? '' : dd.innerText.replace(/\s+/g, ' ').trim()) : '')); if (tb) tbl(tb); } } } else walk(c); }
+    else { const t = c.innerText ? c.innerText.replace(/\s+/g, ' ').trim() : ''; if (t) out.push(t); }
+  }); };
+  walk(root0); return out.map(clean).filter(x => x.length > 1);
+}
+function chunks(lines) { const res = []; lines.forEach(l => { const parts = l.split(/(?<=[.;:!?])\s+/); let cur = ''; parts.forEach(p => { if ((cur + ' ' + p).length > 190 && cur) { res.push(cur); cur = p; } else cur = (cur ? cur + ' ' : '') + p; }); if (cur) res.push(cur); }); return res; }
+function voices() { return ok() ? speechSynthesis.getVoices() : []; }
+function pickVoice() { const S = APP.S.speech || {}; const vs = voices(); return vs.find(v => v.voiceURI === S.voice) || vs.find(v => /en-IN/i.test(v.lang)) || vs.find(v => /^en/i.test(v.lang)) || vs[0] || null; }
+function next() {
+  if (!SP.on) return; if (SP.i >= SP.q.length) { SP.stop(); return; }
+  const tok = SP.token, u = new SpeechSynthesisUtterance(SP.q[SP.i]); const v = pickVoice(); if (v) { u.voice = v; u.lang = v.lang; } else u.lang = 'en-IN'; u.rate = +((APP.S.speech || {}).rate) || 1;
+  u.onend = () => { if (tok !== SP.token) return; SP.i++; updateBar(); next(); }; u.onerror = e => { if (tok !== SP.token) return; if (e.error === 'interrupted' || e.error === 'canceled') return; SP.i++; next(); };
+  SP.utter = u; speechSynthesis.speak(u);
+}
+SP.read = function (lines) {
+  if (!ok()) { APP.toast('This browser cannot read aloud (no speech synthesis).', 4000); return; }
+  SP.stop(true); const q = chunks(lines); if (!q.length) { APP.toast('Nothing to read here.'); return; }
+  SP.q = q; SP.i = 0; SP.on = true; SP.paused = false; SP.token++; showBar(); next();
+};
+SP.stop = function (silent) { SP.token++; SP.on = false; SP.paused = false; if (ok()) speechSynthesis.cancel(); if (!silent) { const b = $('#spkBar'); if (b) b.remove(); } };
+SP.page = function () { const sel = String(window.getSelection ? window.getSelection() : '').trim(); if (sel.length > 3) { SP.read([clean(sel)]); return; } const v = $('#view'); SP.read(extract(v)); };
+function showBar() {
+  let b = $('#spkBar'); if (!b) { b = document.createElement('div'); b.id = 'spkBar'; b.className = 'noprint'; document.body.appendChild(b); }
+  const S = APP.S.speech || {}; const vs = voices();
+  b.innerHTML = '<b>🔊 Reading</b> <span id="spkProg" class="mut sm"></span><div class="sm" style="margin-top:6px"><button class="btn s" id="spkPause">Pause</button> <button class="btn s d" id="spkStop">Stop</button> <label>Speed <select id="spkRate">' + [0.7, 0.85, 1, 1.15, 1.3, 1.5].map(r => '<option value="' + r + '"' + (+S.rate === r || (!S.rate && r === 1) ? ' selected' : '') + '>' + r + 'x</option>').join('') + '</select></label> ' + (vs.length ? '<label>Voice <select id="spkVoice">' + vs.map(v => '<option value="' + esc(v.voiceURI) + '"' + (pickVoice() && pickVoice().voiceURI === v.voiceURI ? ' selected' : '') + '>' + esc(v.name + ' (' + v.lang + ')') + '</option>').join('') + '</select></label>' : '<span class="mut">Using the device default voice.</span>') + '</div>';
+  $('#spkStop', b).onclick = () => SP.stop();
+  $('#spkPause', b).onclick = e => { if (SP.paused) { speechSynthesis.resume(); SP.paused = false; e.target.textContent = 'Pause'; } else { speechSynthesis.pause(); SP.paused = true; e.target.textContent = 'Resume'; } };
+  $('#spkRate', b).onchange = e => { APP.S.speech = Object.assign({}, APP.S.speech, { rate: +e.target.value }); APP.saveSettings(); const i = SP.i; SP.token++; speechSynthesis.cancel(); SP.i = i; setTimeout(next, 50); };
+  const vo = $('#spkVoice', b); if (vo) vo.onchange = e => { APP.S.speech = Object.assign({}, APP.S.speech, { voice: e.target.value }); APP.saveSettings(); const i = SP.i; SP.token++; speechSynthesis.cancel(); SP.i = i; setTimeout(next, 50); };
+  updateBar();
+}
+function updateBar() { const p = $('#spkProg'); if (p) p.textContent = Math.min(SP.i + 1, SP.q.length) + ' / ' + SP.q.length; }
+APP.acts.speak = () => { if (SP.on) SP.stop(); else SP.page(); };
+APP.acts.speakModal = () => { const m = Array.from(document.querySelectorAll('.modal .box')).pop(); if (m) SP.read(extract(m)); };
+APP.acts.speakMsg = el => { SP.read([clean(el.closest('.ask-m').querySelector('.ask-b').innerText)]); };
+APP.addSpeakButton = function () { if ($('#spkFab')) return; const b = document.createElement('button'); b.id = 'spkFab'; b.className = 'btn noprint'; b.textContent = '🔊 Listen'; b.title = 'Read this page aloud (or the text you have selected)'; b.setAttribute('data-act', 'speak'); document.body.appendChild(b); };
+const _go = APP.go; APP.go = function (v, s) { SP.stop(); _go(v, s); };
+const _boot = APP.boot; APP.boot = async function () { await _boot(); APP.addSpeakButton(); if (ok() && speechSynthesis.onvoiceschanged !== undefined) speechSynthesis.onvoiceschanged = () => { if (SP.on) return; }; };
+window.addEventListener('beforeunload', () => { if (ok()) speechSynthesis.cancel(); });
+SP.extract = extract;
 })(typeof window !== 'undefined' ? window : globalThis);
 
 </script>

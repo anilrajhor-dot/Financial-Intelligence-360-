@@ -25,7 +25,7 @@ V.ratios = function () {
   return h + '</tbody></table></div></div>';
 };
 function ratioHead(A, cats, tab) { return '<h2>Financial Ratios <span class="mut sm">— ' + esc(A.co.name) + ' · ' + FI.yearLabel(A.cur) + '</span></h2><div class="tabs">' + cats.map(c => '<button data-sub="' + c + '" data-subkey="ratioTab" class="' + (c === tab ? 'on' : '') + '">' + (c === 'I' ? 'Bank/NBFC' : c + '. ' + FI.CATS[c].replace(' Ratios', '').replace(' and Leverage', '').replace(' and Efficiency', '').replace(' and Coverage', '')) + '</button>').join('') + '<button data-sub="special" data-subkey="ratioTab" class="' + (tab === 'special' ? 'on' : '') + '">Statements analysis</button></div>'; }
-ACT.toggleRatio = (el, e) => { if (e.target.closest('.ic')) return; const id = el.dataset.id, row = $('#det-' + id); if (!row) return; if (row.classList.contains('hide')) { row.firstElementChild.innerHTML = ratioDetail(id); row.classList.remove('hide'); } else row.classList.add('hide'); };
+ACT.toggleRatio = (el, e) => { if (e.target.closest('.ic') || e.target.closest('.rl')) return; const id = el.dataset.id, row = $('#det-' + id); if (!row) return; if (row.classList.contains('hide')) { row.firstElementChild.innerHTML = ratioDetail(id); row.classList.remove('hide'); } else row.classList.add('hide'); };
 function ratioDetail(id) {
   const A = APP.A(), co = A.co, d = FI.DEFS[id], r = rv(A, id), it = FI.interpret(id, A), t = A.trend[id], b = A.bench[id], pr = A.prevKey ? rv(A, id, A.prevKey) : null;
   const bm = []; if (b.banking) bm.push('Banking reference: ' + (b.banking.min !== undefined ? 'minimum ' + b.banking.min : 'maximum ' + b.banking.max)); if (b.industry) bm.push('Industry benchmark: ' + f2(b.industry.value) + ' (' + esc(b.industry.source || 'source not stated') + ', ' + esc(b.industry.period || 'period not stated') + ')'); if (b.internal) bm.push('Internal target: ' + f2(b.internal.value)); const th = A.S.thresholds[id]; if (th) bm.push('User-defined thresholds: ' + Object.keys(th).map(k => k + ' ' + th[k]).join(', '));
@@ -42,6 +42,7 @@ function ratioDetail(id) {
   if (r.notes && r.notes.length || r.note) h += '<dt>Disclosures</dt><dd class="sm">' + esc([r.note].concat(r.notes || []).filter((x, i, a) => x && a.indexOf(x) === i).join(' ')) + '</dd>';
   return h + '</dl></div>';
 }
+APP.ratioDetail = ratioDetail;
 function specialView(A) {
   const co = A.co, ys = A.showKeys, d = A.D[A.cur]; let h = '';
   // DuPont
@@ -223,4 +224,16 @@ APP.whatIfRun = function () {
   h += '<div class="card"><h3>Impact summary</h3><div class="grid g2">' + imp('Liquidity', ['CR', 'QR', 'WC']) + imp('Profitability', ['GPM', 'EBITDAM', 'NPM', 'ROCE', 'ROE']) + imp('Leverage', ['DE', 'TOL_TNW', 'DEBT_EBITDA']) + imp('Repayment capacity', ['ICR', 'DSCR', 'CFNP']) + '</div></div>';
   out.innerHTML = h;
 };
+
+/* Click any ratio name, anywhere: formula + figures taken + calculation */
+ACT.ratioPop = el => { const A = APP.A(); if (!A) return; const id = el.dataset.id, d = FI.DEFS[id]; if (!d) return; APP.modal('<div style="display:flex;justify-content:space-between;align-items:center"><h3 style="margin:0">' + esc(d.n) + ' — formula and figures used</h3><button class="btn s" data-close aria-label="Close">✕</button></div>' + ratioDetail(id) + '<div style="text-align:right;margin-top:10px"><button class="btn" data-act="speakModal">🔊 Read aloud</button> <button class="btn p" data-close>Close</button></div>', true); };
+const nameToId = {}; FI.ORDER.forEach(id => { nameToId[FI.DEFS[id].n] = id; });
+const names = Object.keys(nameToId).sort((a, b) => b.length - a.length);
+APP.linkRatios = function () {
+  const v = $('#view'); if (!v || ['ratios', 'dashboard', 'comparative', 'benchmark', 'banker', 'business', 'investor', 'whatif', 'diagnosis', 'actions'].indexOf(APP.view) < 0) return;
+  const w = document.createTreeWalker(v, NodeFilter.SHOW_TEXT, null); const nodes = []; while (w.nextNode()) nodes.push(w.currentNode);
+  nodes.forEach(n => { const t = n.nodeValue; if (!t || t.trim().length < 3) return; const p = n.parentElement; if (!p || p.closest('.det, a, button, .rl, option, select, textarea, input, script, style, svg, h2, h3, h4, tr.clk, .tabs, .legend, .modal, .note')) return; const tt = t.trim();
+    const nm = names.find(x => tt === x || tt.indexOf(x + ':') === 0); if (!nm) return; const i = t.indexOf(nm); const a = document.createElement('a'); a.href = '#'; a.className = 'rl'; a.dataset.act = 'ratioPop'; a.dataset.id = nameToId[nm]; a.title = 'Click for formula and figures used'; a.textContent = nm; const after = document.createTextNode(t.slice(i + nm.length)); n.nodeValue = t.slice(0, i); p.insertBefore(a, n.nextSibling); p.insertBefore(after, a.nextSibling); });
+};
+const _render = APP.render; APP.render = function () { _render(); try { APP.linkRatios(); } catch (e) { console.error(e); } };
 })(typeof window !== 'undefined' ? window : globalThis);
