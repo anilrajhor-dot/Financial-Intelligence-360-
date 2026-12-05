@@ -10,7 +10,8 @@ html = f'''<!DOCTYPE html>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>FINANCIAL INTELLIGENCE 360° — Financial Statement Analysis</title>
+<title>FINANCIAL INTELLIGENCE 360° — Financial Statement Analysis | Developed by ANIL SHARMA</title>
+<meta name="author" content="ANIL SHARMA (Former General Manager, Central Bank of India)">
 <meta name="description" content="Offline-first financial statement analysis and decision-support system.">
 <style>
 {rd('src/styles.css')}

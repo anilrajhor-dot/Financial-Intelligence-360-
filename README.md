@@ -1,5 +1,7 @@
 # FINANCIAL INTELLIGENCE 360°
 
+Developed by **ANIL SHARMA** (Former General Manager, Central Bank of India).
+
 Offline-first financial statement analysis and decision-support system: validate statements, compute 87 ratios, read them from banker / business-owner / investor perspectives, diagnose weaknesses, plan corrective actions, simulate what-ifs and produce reports. HTML5 + CSS3 + vanilla JavaScript. No server, no login, no tracking; data stays in the browser (IndexedDB + LocalStorage).
 
 ## Run
