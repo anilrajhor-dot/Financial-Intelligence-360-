@@ -73,6 +73,19 @@ Theme, number format (Indian lakh/crore grouping or international), DSCR method,
 
 **Voice.** In 💬 Ask a 🎤 Speak button appears where the browser supports speech recognition; in Chrome the audio is processed by Google’s online service. “Read answers aloud” uses the offline reader.
 
+## 11B. Version 1.2 additions
+
+- **Bank Statement Analysis** — Excel/CSV with Date, Narration, Debit, Credit and Balance columns. Month-wise totals, returns found in narrations, cash share, same-day matching credit/debit, limit utilisation. Only a summary can be saved.
+- **GST Reconciliation** — books vs GST turnover, bank credits (when 11+ months saved) vs books/GST. Bands: within 10% consistent, 10–20% examine, above 20% examine closely (screening bands set by this application).
+- **Sanctions & Security** — facilities with sanction, renewal and stock-statement dates; security with margins; primary, collateral and total cover. The application shows only what you record and sends no reminders when closed.
+- **Portfolio Monitor** — all companies, ranked by critical/high signals, covenant breaches and overdue dates; Excel export.
+- **Group / Consolidated** — simple line-by-line aggregate (units converted, common years only, no eliminations).
+- **Projected balance sheet and cash** — below the Projections table; days-based working capital; negative cash means additional funding is needed; a check row shows any imbalance.
+- **Word export** — “⬇ Word (.doc)” in Reports and on the Appraisal Note; charts are omitted.
+- **Install on phone / computer (PWA)** — when index.html is served from a web address (for example GitHub Pages), use the browser’s Install option; the app is then cached for offline use. Opening the file directly from a folder works as before.
+- **? Tour** — guided tour, also shown once on a first run.
+- **Hindi** — menu, report headings, cover and disclaimer, and common headings/buttons on the main and new screens. Most explanatory text remains in English.
+
 ## 12. Optional AI interpretation
 Off by default. Enable in Settings, enter your own endpoint, model and key (key kept in memory only). Each use shows the exact text to be sent (calculated ratios and scores only; company name withheld unless you tick a box) and needs your consent. Everything works without it.
 

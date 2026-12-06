@@ -199,3 +199,18 @@ Generated from the calculation engine (`src/engine.js`), so it always matches wh
 | TATA | (PAT − operating cash flow) ÷ total assets; if cash flow is not entered, estimated from working-capital movements and flagged |
 | Peer median | Median of the selected peers’ latest-year ratio; rank counts peers better than the company (direction from the ratio’s definition) |
 | CMA Form VI check | Derived net surplus must equal the actual change in net working capital; a difference means the statements do not balance |
+
+
+## Version 1.2 formulas
+
+| Item | Formula |
+|---|---|
+| Projected receivables / inventory / payables | Sales × receivable days ÷ 365; cost of sales × inventory days ÷ 365; cost of sales × payable days ÷ 365 (defaults from the latest year) |
+| Projected cash | Previous cash + PAT + depreciation − capex − Δreceivables − Δinventory + Δpayables − principal repaid + new loan − dividends |
+| Projected shareholders’ funds | Previous + PAT − dividends |
+| Limit utilisation (bank statement) | Average of monthly average overdrawn balance ÷ limit |
+| Cash share | Credits whose narration mentions cash deposit ÷ total credits |
+| GST / bank difference % | (Second − first) ÷ first × 100 as labelled on screen |
+| Eligible security value | Value × (1 − margin %) |
+| Security cover | Eligible value ÷ exposure (primary, collateral and total shown separately) |
+| Group aggregate | Sum of each head across companies after converting to the first company’s unit |

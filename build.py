@@ -3,7 +3,7 @@
 import base64, os, sys
 root = os.path.dirname(os.path.abspath(__file__))
 rd = lambda p: open(os.path.join(root, p), encoding='utf-8').read()
-order = ['engine.js', 'engine-ext.js', 'rules.js', 'samples.js', 'io.js', 'app-core.js', 'app-views.js', 'app-report.js', 'app-ask.js', 'app-speak.js', 'app-more.js']
+order = ['engine.js', 'engine-ext.js', 'engine-ext2.js', 'rules.js', 'samples.js', 'io.js', 'app-core.js', 'app-views.js', 'app-report.js', 'app-ask.js', 'app-speak.js', 'app-more.js', 'app-more2.js']
 js = '\n'.join(rd('src/' + f).replace('</script>', '<\\/script>') for f in order)
 def embed():
     src = os.environ.get('PDFJS_DIR', '/opt/npm-tools/node_modules/pdfjs-dist/legacy/build')
@@ -20,6 +20,9 @@ html = f'''<!DOCTYPE html>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>FINANCIAL INTELLIGENCE 360° — Financial Statement Analysis | Developed by ANIL SHARMA</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#1f3a5f">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
 <meta name="author" content="ANIL SHARMA (Former General Manager, Central Bank of India)">
 <meta name="description" content="Offline-first financial statement analysis and decision-support system.">
 <style>
@@ -34,6 +37,7 @@ html = f'''<!DOCTYPE html>
 <script>
 {js}
 </script>
+<script>if('serviceWorker' in navigator && /^https?:/.test(location.protocol)){{navigator.serviceWorker.register('sw.js').catch(function(){{}});}}</script>
 </body>
 </html>
 '''

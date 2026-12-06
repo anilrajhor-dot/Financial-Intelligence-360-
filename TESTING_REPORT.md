@@ -117,7 +117,7 @@ The sample statement workbooks in `samples/statements/` were re-imported through
 - **PDF import** works only for text-based PDFs, and extraction of statement layouts can be imperfect, so every line is shown for verification and uncertain lines are left unticked. Scanned PDFs are detected and refused with a clear message (no OCR).
 - **Charts** are built-in SVG, not Chart.js.
 - **No NBFC sample company** is included; the Bank/NBFC mode was verified with a hand-built company (GNPA 4.00, NNPA 1.54, PCR 62.5, NIM 2.5, cost-to-income 40, CRAR 18).
-- The Hindi interface covers the navigation menu only.
+- The Hindi interface covers the menu, report headings/cover/disclaimer and common headings and buttons; most explanatory text remains English.
 - Not tested on Safari/Firefox or on physical phones; tested in Chromium at desktop and 390 px widths.
 - The AI feature was tested against a mocked endpoint (consent gate, payload preview, no key in storage or source) but not against a live provider (no network or key in the test environment).
 - Industry benchmarks are intentionally empty; benchmark comparison screens were tested with the "not available" text.
@@ -142,3 +142,20 @@ The sample statement workbooks in `samples/statements/` were re-imported through
 Defects found and fixed while building: missing bracket in the funds-flow check row; AQI undefined when a company has no non-current assets other than fixed assets (now neutral 1.0 with a note); a name clash with an existing `FI.nature` (renamed); Peer table compared absolute amounts (excluded).
 
 **Limitations of this phase.** Tally/Busy/Zoho/Vyapar were not tested against real exports from those products, only against generic Debit/Credit and closing-balance layouts; ledger names vary widely, so every mapped line must be reviewed. XBRL was tested with a hand-made instance, not an MCA filing. Web-address import was tested only for the consent gate and failure path. Voice recognition was tested with a simulated recogniser; real accuracy (including Hindi) depends on the browser. Hindi covers headings, cover and disclaimer only. Sector playbooks are general checklists written for this app and have not been reviewed by a sector specialist.
+
+
+## 8. Version 1.2 additions
+
+| Area | Test | Result |
+|---|---|---|
+| Projected balance sheet | Receivables, cash (cash-flow identity) and equity hand-calculated; assets − liabilities = 0 in every year; funding gap flagged | Pass |
+| Bank statement | Header detection; dates in dd/mm/yyyy, yyyy-mm-dd, dd-Mon-yyyy and Excel serial form; credits/debits totals; return detection; cash share; OD utilisation; clear error for unreadable files; transactions not stored | Pass |
+| GST | +25% flagged; bank credits converted from rupees to lakhs | Pass |
+| Sanctions / security | Overdue / 30 / 90-day status; cover 0.6 / 0.6 / 1.2 times hand-calculated | Pass |
+| Group | Crore company converted to lakhs and added; analysis runs; UI total equals sum of members | Pass |
+| Screens | 6 screens × 3 companies, no errors, all buttons handled; 390 px no overflow | Pass |
+| Exports | Bank month-wise xlsx, portfolio xlsx, Word .doc of appraisal note | Pass |
+| PWA | Service worker registers over http, manifest readable, cache created | Pass (Chromium) |
+| Tour, Hindi | Steps and close; headings translated | Pass |
+
+**Not done / limitations.** OCR for scanned PDFs and Chart.js were not added (no OCR or chart library available to bundle offline); charts remain built-in SVG. Real Tally/Busy/Zoho/Vyapar and bank-statement exports were not available — bank parsing was tested on generic layouts with the common heading words, and each bank’s narration wording differs. The PWA cache was tested in Chromium only, over local http; iOS Safari install behaviour was not tested. Word export is HTML saved as .doc (opens in Word; no charts).

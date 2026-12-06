@@ -5,7 +5,7 @@
 (function (root) {
 'use strict';
 const FI = {};
-FI.version = '1.1.0';
+FI.version = '1.2.0';
 
 /* ------------------------------------------------------------------ helpers */
 const num = v => (v === null || v === undefined || v === '' || typeof v === 'boolean') ? null : (isFinite(+v) ? +v : null);

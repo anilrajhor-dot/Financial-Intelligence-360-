@@ -44,3 +44,8 @@ Tool provides decision support only; not an audit, credit rating or investment a
 ## Version 1.1 — banker toolkit
 
 New screens: CMA Data & MPBF, Projections & DSCR, Covenants & Audit Notes, Earnings Quality, Sector Playbook, Peer Comparison, Appraisal Note. New import routes: trial balance (Tally/Busy/Zoho/Vyapar), paste, XBRL/XML, optional web address. Hindi report headings, voice question input. New source files: `src/engine-ext.js`, `src/app-more.js`; tests `tests/more.js`, `tests/more_ui.js`.
+
+
+## Version 1.2
+
+Bank Statement Analysis, GST Reconciliation, Sanctions & Security, Portfolio Monitor, Group / Consolidated, projected balance sheet, Word export, guided tour, wider Hindi, installable app (PWA). New files: `src/engine-ext2.js`, `src/app-more2.js`, `manifest.webmanifest`, `sw.js`, `icon.svg`, `icon-192.png`, `icon-512.png` (keep these next to index.html on GitHub Pages), tests `tests/more2.js`, `tests/more2_ui.js`.
