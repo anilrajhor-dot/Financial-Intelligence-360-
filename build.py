@@ -3,7 +3,7 @@
 import base64, os, sys
 root = os.path.dirname(os.path.abspath(__file__))
 rd = lambda p: open(os.path.join(root, p), encoding='utf-8').read()
-order = ['engine.js', 'rules.js', 'samples.js', 'io.js', 'app-core.js', 'app-views.js', 'app-report.js', 'app-ask.js', 'app-speak.js']
+order = ['engine.js', 'engine-ext.js', 'rules.js', 'samples.js', 'io.js', 'app-core.js', 'app-views.js', 'app-report.js', 'app-ask.js', 'app-speak.js', 'app-more.js']
 js = '\n'.join(rd('src/' + f).replace('</script>', '<\\/script>') for f in order)
 def embed():
     src = os.environ.get('PDFJS_DIR', '/opt/npm-tools/node_modules/pdfjs-dist/legacy/build')

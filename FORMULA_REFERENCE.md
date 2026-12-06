@@ -180,3 +180,22 @@ Generated from the calculation engine (`src/engine.js`), so it always matches wh
 | COST_INC | Cost-to-Income Ratio | Operating Expenses ÷ (Net Interest Income + Other Income) × 100 | % | Lower | Depends on business model. |
 | CD | Credit-Deposit Ratio | Gross Advances ÷ Total Deposits × 100 | % | Context-dependent | Not applicable to NBFCs without deposits. |
 | CRAR | Capital Adequacy Ratio (as reported) | CRAR as reported by the institution | % | Higher | Regulatory minimums differ by institution category and are not preset here. |
+
+
+## Banker toolkit formulas (version 1.1)
+
+| Item | Formula |
+|---|---|
+| OCL | Total current liabilities − short-term bank borrowings |
+| Working capital gap | Current assets − OCL |
+| MPBF Method I | 0.75 × (CA − OCL) |
+| MPBF Method II | 0.75 × CA − OCL |
+| MPBF Method III | 0.75 × (CA − core CA) − OCL |
+| Turnover method | 20% of turnover (25% requirement less 5% margin) |
+| Projected DSCR (term-loan basis) | (PAT + depreciation + term-debt interest) ÷ (term-debt interest + principal repaid) |
+| Projected interest cover | (EBITDA − depreciation) ÷ (term + working-capital interest) |
+| Break-even sales | (operating expenses + depreciation + interest) ÷ gross-margin ratio |
+| Beneish M | −4.84 + 0.920 DSRI + 0.528 GMI + 0.404 AQI + 0.892 SGI + 0.115 DEPI − 0.172 SGAI + 4.679 TATA − 0.327 LVGI |
+| TATA | (PAT − operating cash flow) ÷ total assets; if cash flow is not entered, estimated from working-capital movements and flagged |
+| Peer median | Median of the selected peers’ latest-year ratio; rank counts peers better than the company (direction from the ratio’s definition) |
+| CMA Form VI check | Derived net surplus must equal the actual change in net working capital; a difference means the statements do not balance |

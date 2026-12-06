@@ -39,3 +39,8 @@ node tests/smoke2.js && node tests/func.js && node tests/ui.js && node tests/rou
 PDF export is through the browser's print-to-PDF; charts are built-in SVG (not Chart.js); PDF import handles text PDFs only and always asks for verification; no NBFC sample company is included; Hindi covers the navigation menu only. Sample companies are fictional. See `docs/TESTING_REPORT.md`.
 
 Tool provides decision support only; not an audit, credit rating or investment advice.
+
+
+## Version 1.1 — banker toolkit
+
+New screens: CMA Data & MPBF, Projections & DSCR, Covenants & Audit Notes, Earnings Quality, Sector Playbook, Peer Comparison, Appraisal Note. New import routes: trial balance (Tally/Busy/Zoho/Vyapar), paste, XBRL/XML, optional web address. Hindi report headings, voice question input. New source files: `src/engine-ext.js`, `src/app-more.js`; tests `tests/more.js`, `tests/more_ui.js`.

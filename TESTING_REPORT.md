@@ -121,3 +121,24 @@ The sample statement workbooks in `samples/statements/` were re-imported through
 - Not tested on Safari/Firefox or on physical phones; tested in Chromium at desktop and 390 px widths.
 - The AI feature was tested against a mocked endpoint (consent gate, payload preview, no key in storage or source) but not against a live provider (no network or key in the test environment).
 - Industry benchmarks are intentionally empty; benchmark comparison screens were tested with the "not available" text.
+
+
+## 7. Version 1.1 additions — banker toolkit and import routes
+
+| Area | Test | Result |
+|---|---|---|
+| MPBF | Method I 172.5, II 147, III with core CA 40 = 117, turnover method 200 / 240 — hand-calculated | Pass |
+| Projection | Year-1 sales 1,100, EBITDA 110, depreciation 32, PBT 59, PAT 44.25, DSCR 2.1012, break-even 903.33; new-loan repayment schedule; stress shocks | Pass |
+| Beneish | DSRI, SGI, LVGI recomputed independently; M equals −4.84 + Σ coefficient × value; not applied to banks | Pass |
+| Covenants / audit | Met and breached; audit tick raises a critical flag; contingent liabilities flag; no flags when nothing recorded | Pass |
+| CMA | 5 sheets; Form VI derived surplus equals actual change in NWC for all balanced samples (an unbalanced prior year was correctly exposed as a difference) | Pass |
+| Peers | Median recomputed manually | Pass |
+| Screens | 7 new screens × 4 companies, no errors, every button handled; 390 px width, no overflow | Pass |
+| Imports | Trial balance (CSV via file chooser; sign handling; Tally-style aliases; Dr/Cr totals reported; confirm writes to chosen year), paste with year headings, XBRL (dimensioned fact skipped; year from period date), web address (no request without consent; failure explained) | Pass |
+| Reports | Appraisal Note renders with no sanction recommendation; Hindi headings/cover/disclaimer | Pass |
+| Voice | Mic button appears only where speech recognition exists; spoken question answered | Pass (simulated recogniser) |
+| Regression | calc, func, ui, roundtrip, ask, speak, smoke, smoke2 | Pass |
+
+Defects found and fixed while building: missing bracket in the funds-flow check row; AQI undefined when a company has no non-current assets other than fixed assets (now neutral 1.0 with a note); a name clash with an existing `FI.nature` (renamed); Peer table compared absolute amounts (excluded).
+
+**Limitations of this phase.** Tally/Busy/Zoho/Vyapar were not tested against real exports from those products, only against generic Debit/Credit and closing-balance layouts; ledger names vary widely, so every mapped line must be reviewed. XBRL was tested with a hand-made instance, not an MCA filing. Web-address import was tested only for the consent gate and failure path. Voice recognition was tested with a simulated recogniser; real accuracy (including Hindi) depends on the browser. Hindi covers headings, cover and disclaimer only. Sector playbooks are general checklists written for this app and have not been reviewed by a sector specialist.

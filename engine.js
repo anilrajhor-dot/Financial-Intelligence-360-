@@ -5,7 +5,7 @@
 (function (root) {
 'use strict';
 const FI = {};
-FI.version = '1.0.0';
+FI.version = '1.1.0';
 
 /* ------------------------------------------------------------------ helpers */
 const num = v => (v === null || v === undefined || v === '' || typeof v === 'boolean') ? null : (isFinite(+v) ? +v : null);
@@ -168,19 +168,22 @@ FI.derive = function (y, co, S) {
   if (d.hasPL) {
     d.sales = has(p.revenue) ? num(p.revenue) : null;
     d.cogs = z(p.openingInv) + z(p.purchases) + z(p.directExp) + z(p.mfgExp) - z(p.closingInv);
-    d.opex = z(p.employee) + z(p.admin) + z(p.selling) + z(p.repairs) + z(p.powerFuel);
+    const pc = k => (p.custom || []).filter(r => r.kind === k).reduce((a, r) => a + z(r.v), 0);
+    const cOpex = pc('opex'), cInc = pc('income'), cExp = pc('exp');
+    if (cOpex || cInc || cExp) d.notes.push('User-defined P&L heads included: operating expenses ' + cOpex + ', other income ' + cInc + ', other expenses/exceptional ' + cExp + '.');
+    d.opex = z(p.employee) + z(p.admin) + z(p.selling) + z(p.repairs) + z(p.powerFuel) + cOpex;
     d.dep = z(p.depreciation) + z(p.amortisation);
     d.finance = z(p.financeCosts) !== 0 ? z(p.financeCosts) : z(p.interestExpenses);
     if (z(p.financeCosts) === 0 && z(p.interestExpenses) !== 0) d.notes.push('Finance costs blank — interest expense memo figure used as finance cost.');
     d.gp = d.sales === null ? null : d.sales - d.cogs;
     d.ebitda = d.sales === null ? null : d.sales + z(p.otherOpIncome) - d.cogs - d.opex;
     d.opProfit = d.ebitda === null ? null : d.ebitda - d.dep;                    // operating profit (before other income)
-    d.ebit = d.opProfit === null ? null : d.opProfit + (S.ebitIncludesOtherIncome ? z(p.otherIncome) : 0);
-    d.pbtCalc = d.opProfit === null ? null : d.opProfit + z(p.otherIncome) - d.finance - z(p.exceptional);
+    d.ebit = d.opProfit === null ? null : d.opProfit + (S.ebitIncludesOtherIncome ? z(p.otherIncome) + cInc : 0);
+    d.pbtCalc = d.opProfit === null ? null : d.opProfit + z(p.otherIncome) + cInc - d.finance - z(p.exceptional) - cExp;
     d.patCalc = d.pbtCalc === null ? null : d.pbtCalc - z(p.tax);
     d.pbt = has(p.pbtReported) ? num(p.pbtReported) : d.pbtCalc;
     d.pat = has(p.patReported) ? num(p.patReported) : (d.pbt === null ? null : d.pbt - z(p.tax));
-    d.tax = z(p.tax); d.otherIncome = z(p.otherIncome); d.exceptional = z(p.exceptional);
+    d.tax = z(p.tax); d.otherIncome = z(p.otherIncome) + cInc; d.exceptional = z(p.exceptional) + cExp;
     d.dividends = z(p.dividends);
     d.cashProfit = d.pat === null ? null : d.pat + d.dep;
     d.cogsBasisNote = (z(p.openingInv) === 0 && z(p.purchases) === 0 && z(p.closingInv) === 0) ? 'COGS = direct + manufacturing expenses only (no purchases/stock movement entered)' : '';

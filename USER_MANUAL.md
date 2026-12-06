@@ -55,6 +55,24 @@ Seven kinds (complete 22-section report, executive summary, banker, business own
 ## 11. Settings, backup, privacy
 Theme, number format (Indian lakh/crore grouping or international), DSCR method, EBIT treatment, tolerance, scoring weights, optional AI. **Backup**: export all data (optionally password-encrypted with AES-256; a lost password cannot be recovered) and restore (replace or merge). **Delete** requires confirmation; deleting all data requires typing DELETE. Data lives only in this browser; clearing site data deletes it, so back up regularly.
 
+## 11A. Banker toolkit and extra import routes (added in version 1.1)
+
+**More ways to import** (Input → Import). Trial balance from Tally/Busy/Zoho/Vyapar/Marg or any ledger list (Debit/Credit or closing-balance columns, with Dr/Cr suffixes handled); paste from Excel or a screen; XBRL/XML instance files; an optional web address (off until you tick consent; only a plain request is sent; most sites block it in browsers). Every route ends at the existing review screen: nothing is stored until you press Confirm import. A trial balance taken before closing does not tally on the balance sheet — the application never adjusts figures; Statement Validation shows the difference.
+
+**CMA Data & MPBF.** Methods I, II, III and the turnover method, existing borrowing against each, and a CMA workbook (Forms II–VI) built from historical statements. These are reference computations; banks now use their own policies.
+
+**Projections & DSCR.** Enter assumptions (pre-filled from history). Output: sales, EBITDA, interest, PAT, cash accruals, DSCR (term-loan basis), interest cover, break-even sales and margin of safety, and five stress scenarios. It is not a forecast, and no balance sheet is projected.
+
+**Covenants & Audit Notes.** Covenant monitor shows met/breached per year with headroom. The checklist records what you read in the auditor’s report, CARO and notes; ticked items become early-warning signals.
+
+**Earnings Quality.** Beneish M-score (8 variables) and simple indicators (receivables vs sales, inventory vs cost of sales, cash conversion, other income share, implied interest rate). A screen, not proof.
+
+**Sector Playbook, Peer Comparison, Appraisal Note.** Playbooks list questions/documents/risk signals with no numeric norms. Peer comparison uses only companies you have entered; peer medians can be saved as internal targets with their source noted. The Appraisal Note is a report type that records the analysis and leaves the decision to the sanctioning authority.
+
+**Hindi reports.** In Reports choose “हिन्दी” to translate headings, the cover and the disclaimer; figures and explanations remain in English.
+
+**Voice.** In 💬 Ask a 🎤 Speak button appears where the browser supports speech recognition; in Chrome the audio is processed by Google’s online service. “Read answers aloud” uses the offline reader.
+
 ## 12. Optional AI interpretation
 Off by default. Enable in Settings, enter your own endpoint, model and key (key kept in memory only). Each use shows the exact text to be sent (calculated ratios and scores only; company name withheld unless you tick a box) and needs your consent. Everything works without it.
 
