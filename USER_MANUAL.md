@@ -23,13 +23,22 @@ Enter only individual heads; subtotals calculate automatically. Fields marked *m
 Import tab → download a template → fill it → upload. Headings must be financial years (FY2025, 2024-25, 31-03-2025, Mar-25). Review the mapping table, correct uncertain matches, choose the file's unit, and press *Confirm import*. Existing figures are replaced only after you confirm. Two lines mapped to one field are blocked.
 
 ### PDF import
-Works for text-based PDFs only. Extracted lines appear for verification; uncertain lines are left unticked. Scanned PDFs cannot be read; use Excel/CSV or manual entry.
+In the Import tab, drag a PDF onto the dashed box or press *Choose PDF / Excel / CSV*. Optionally pick the statement type (Balance Sheet, Profit and Loss, Cash Flow) or leave auto-detect. The PDF is read on your device. Works for text-based PDFs only. Extracted lines appear for verification; uncertain lines are left unticked. Scanned PDFs and password-protected PDFs cannot be read; use Excel/CSV or manual entry.
+
+### Heads not in the list
+Use *+ Add head* (balance sheet, P&L) or *+ Add line* (cash flow) at the bottom of the grid. The new head appears for every year and flows into totals and ratios. Unmatched lines in an import are left out until you add a head for them.
 
 ## 5. Statement Validation
 Checks: balance-sheet tally, P&L arithmetic, cash-flow reconciliation and further consistency checks. Each shows **Passed / Warning / Error / Information unavailable**. The application never alters your figures to make them tally; you can record an explanation beside any discrepancy.
 
 ## 6. Ratios
 Eight categories (liquidity, solvency, profitability, activity, coverage, market, cash flow, specialised) plus Bank/NBFC mode. *NM* = not meaningful (zero/negative denominator). *Insufficient data* = inputs missing. Items marked APPROXIMATION say what was assumed. The *i* icon explains any ratio.
+
+### Formula and figures for any ratio
+Click any underlined ratio name on any screen to see the formula, the exact figures taken (with their source), and the calculation.
+
+### Listen and Ask
+*🔊 Listen* reads the current page (or selected text) aloud. *💬 Ask* answers how-to and ratio questions from built-in help, and — if you enable AI in Settings — questions about the selected company, with the exact text shown and your consent required each time.
 
 ## 7. Comparative analysis and benchmarking
 Five-year trends with direction judged per ratio. Company-vs-company comparison first lists differences (industry, year, unit, framework, basis). **Benchmarks**: four separate sets — banking reference, industry, internal targets, user thresholds. No industry figure is pre-loaded; import verified ones (Excel template) or type them with source and period.
