@@ -5,6 +5,15 @@ root = os.path.dirname(os.path.abspath(__file__))
 rd = lambda p: open(os.path.join(root, p), encoding='utf-8').read()
 order = ['engine.js', 'rules.js', 'samples.js', 'io.js', 'app-core.js', 'app-views.js', 'app-report.js', 'app-ask.js', 'app-speak.js']
 js = '\n'.join(rd('src/' + f).replace('</script>', '<\\/script>') for f in order)
+def embed():
+    src = os.environ.get('PDFJS_DIR', '/opt/npm-tools/node_modules/pdfjs-dist/legacy/build')
+    lib, wk = os.path.join(src, 'pdf.min.mjs'), os.path.join(src, 'pdf.worker.min.mjs')
+    if os.path.exists(lib) and os.path.exists(wk):
+        enc = lambda p: base64.b64encode(open(p, 'rb').read()).decode()
+        return 'window.__PDFJS_B64={lib:"%s",worker:"%s"};' % (enc(lib), enc(wk))
+    ef = os.path.join(root, 'libs', 'pdfjs-embed.js')
+    return open(ef).read() if os.path.exists(ef) else ''
+pdfjs = embed()
 html = f'''<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -19,7 +28,9 @@ html = f'''<!DOCTYPE html>
 </head>
 <body>
 <div id="app"><noscript>This application needs JavaScript.</noscript></div>
-<script src="libs/pdfjs-embed.js" onerror="void 0"></script>
+<script>
+{pdfjs}
+</script>
 <script>
 {js}
 </script>

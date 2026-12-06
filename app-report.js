@@ -26,7 +26,7 @@ APP.imp = null;
 APP.importView = function (co) {
   const im = APP.imp;
   let h = '<div class="card"><h3>Upload statements</h3><div class="note">Import from <b>Excel (.xlsx)</b>, <b>CSV</b> or a <b>text-based PDF</b>. Nothing is stored until you review the mapping below and press <b>Confirm import</b>. Existing figures are never overwritten without showing you.</div>' +
-    '<div class="form"><label>Figures in the file are in<select id="impUnit">' + ['rupees', 'thousands', 'lakhs', 'crores'].map(u => '<option value="' + u + '"' + ((im ? im.unit : co.unit) === u ? ' selected' : '') + '>' + u + (u === co.unit ? ' (company unit)' : '') + '</option>').join('') + '</select></label><label>File<input type="file" id="impFile" accept=".xlsx,.csv,.pdf"></label></div>' +
+    '<div class="form"><label>Figures in the file are in<select id="impUnit">' + ['rupees', 'thousands', 'lakhs', 'crores'].map(u => '<option value="' + u + '"' + ((im ? im.unit : co.unit) === u ? ' selected' : '') + '>' + u + (u === co.unit ? ' (company unit)' : '') + '</option>').join('') + '</select></label><label>Statement type in a PDF<select id="impStmt"><option value="">Auto-detect from headings</option><option value="bs">Balance Sheet</option><option value="pl">Profit and Loss</option><option value="cf">Cash Flow</option></select></label><label>File<input type="file" id="impFile" accept=".xlsx,.csv,.pdf,application/pdf"></label></div><div id="impDrop" style="border:2px dashed var(--line);border-radius:10px;padding:18px;text-align:center;margin:8px 0"><b>📄 Upload a PDF of financial statements</b><br><span class="sm mut">Drag a PDF (or Excel / CSV) here, or press the button. Text-based PDFs only; you verify every line before it is saved.</span><br><button class="btn p" data-act="impPick" style="margin-top:8px">Choose PDF / Excel / CSV…</button></div>' +
     '<p class="sm mut">Company unit is <b>' + esc(co.unit) + '</b>; if the file uses a different unit, figures are converted on import. Year headings such as “FY2025”, “2024-25”, “31-03-2025” or “Mar-25” are recognised (year = the year in which the financial year ends).</p>' +
     '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:6px"><button class="btn" data-act="tplDownload" data-st="all">Download Excel template (all statements)</button>' + ['bs', 'pl', 'cf', 'sup'].map(s => '<button class="btn" data-act="tplDownload" data-st="' + s + '" data-fmt="xlsx">' + STMT_NAME[s] + ' .xlsx</button><button class="btn" data-act="tplDownload" data-st="' + s + '" data-fmt="csv">.csv</button>').join('') + '</div></div>';
   if (im && im.msg) h += '<div class="note ' + (im.err ? 'e' : 'w') + '">' + esc(im.msg) + '</div>';
@@ -36,16 +36,18 @@ APP.importView = function (co) {
 AF.input = () => {
   const f = $('#impFile'); if (!f) return;
   f.onchange = async () => { const file = f.files[0]; if (!file) return; await loadImportFile(file, $('#impUnit').value); };
+  const dz = $('#impDrop'); if (dz) { ['dragenter', 'dragover'].forEach(ev => dz.addEventListener(ev, e => { e.preventDefault(); dz.style.background = 'var(--bg2,#eef2f7)'; })); ['dragleave', 'drop'].forEach(ev => dz.addEventListener(ev, e => { e.preventDefault(); dz.style.background = ''; })); dz.addEventListener('drop', async e => { const file = e.dataTransfer.files[0]; if (file) await loadImportFile(file, $('#impUnit').value); }); }
 };
 async function loadImportFile(file, unit) {
   const co = APP.co(); APP.imp = { unit, name: file.name, items: null, msg: 'Reading ' + file.name + '…' }; APP.render();
   try {
     let items = [], msg = '';
     if (/\.pdf$/i.test(file.name)) {
-      if (!IO.pdfAvailable()) { APP.imp.msg = 'PDF reading needs the bundled PDF library (libs/pdfjs-embed.js), which is not loaded. Use Excel or CSV instead.'; APP.imp.err = true; APP.render(); return; }
+      if (!IO.pdfAvailable()) { APP.imp.msg = 'The PDF reader is not available in this copy of the app. Use the latest index.html (the PDF reader is built in), or use Excel/CSV.'; APP.imp.err = true; APP.render(); return; }
       const r = await IO.extractPDF(file);
       if (r.scanned) { APP.imp = { unit, name: file.name, items: null, err: true, msg: 'This PDF looks like a scanned image — it has no extractable text. OCR is not performed offline. Please upload a text-based PDF, or use the Excel/CSV templates, or key the figures in manually.' }; APP.render(); return; }
-      r.rows.forEach(x => { if (!x.values.length || /\b(as at|for the year|balance sheet|statement of|particulars)\b/i.test(x.label)) return; const vals = {}; x.values.forEach((v, i) => { const y = (x.years[i] && x.years[i].year) || x.years[i]; if (y) vals[y] = v; }); if (!Object.keys(vals).length) vals[String(APP.year || FI.yearKeys(co).slice(-1)[0] || new Date().getFullYear())] = x.values[0]; items.push({ stmt: x.stmt, label: x.label, key: x.key, conf: x.conf, vals, pdf: true }); });
+      const forced = ($('#impStmt') || {}).value || '';
+      r.rows.forEach(x => { if (forced && x.stmt !== forced) { x.stmt = forced; const m = IO.matchHead(x.label, forced); x.key = m.score >= 0.5 ? m.key : ''; x.conf = m.score; } if (!x.values.length || /\b(as at|for the year|balance sheet|statement of|particulars)\b/i.test(x.label)) return; const vals = {}; x.values.forEach((v, i) => { const y = (x.years[i] && x.years[i].year) || x.years[i]; if (y) vals[y] = v; }); if (!Object.keys(vals).length) vals[String(APP.year || FI.yearKeys(co).slice(-1)[0] || new Date().getFullYear())] = x.values[0]; items.push({ stmt: x.stmt, label: x.label, key: x.key, conf: x.conf, vals, pdf: true }); });
       msg = 'PDF text was extracted locally. Amounts and labels from PDFs can be wrong — every line below must be verified against the source. Lines the application is not confident about are left unticked.';
     } else {
       let sheets;
@@ -60,7 +62,7 @@ async function loadImportFile(file, unit) {
     items.forEach(it => { it.include = !!it.key && it.conf >= 0.8; });
     if (!items.length) { APP.imp = { unit, name: file.name, items: null, err: true, msg: msg || 'No figures could be read from this file.' }; APP.render(); return; }
     APP.imp = { unit, name: file.name, items, msg, pdf: /\.pdf$/i.test(file.name) }; APP.render();
-  } catch (e) { console.error(e); APP.imp = { unit, name: file.name, items: null, err: true, msg: 'Could not read the file: ' + e.message }; APP.render(); }
+  } catch (e) { console.error(e); APP.imp = { unit, name: file.name, items: null, err: true, msg: /password/i.test(String(e.message || '') + String(e.name || '')) ? 'This PDF is password-protected. Remove the password (open it, then print/save a copy without protection) and upload again.' : 'Could not read the file: ' + e.message }; APP.render(); }
 }
 function importPreview(co, im) {
   const years = Array.from(new Set(im.items.reduce((a, it) => a.concat(Object.keys(it.vals)), []))).sort();
@@ -85,6 +87,7 @@ chain('onChange', t => {
   return true;
 });
 chain('onChange', t => { if (t.id === 'impUnit' && APP.imp) { APP.imp.unit = t.value; APP.render(); return true; } return false; });
+ACT.impPick = () => { const f = $('#impFile'); if (f) f.click(); };
 ACT.impCancel = () => { APP.imp = null; APP.render(); };
 ACT.impConfirm = async () => {
   const co = APP.co(), im = APP.imp; const mult = FI.UNIT_MULT[im.unit] / FI.UNIT_MULT[co.unit]; const inc = im.items.filter(i => i.include && i.key);

@@ -5,13 +5,13 @@ Developed by **ANIL SHARMA** (Former General Manager, Central Bank of India).
 Offline-first financial statement analysis and decision-support system: validate statements, compute 87 ratios, read them from banker / business-owner / investor perspectives, diagnose weaknesses, plan corrective actions, simulate what-ifs and produce reports. HTML5 + CSS3 + vanilla JavaScript. No server, no login, no tracking; data stays in the browser (IndexedDB + LocalStorage).
 
 ## Run
-Open `index.html` (keep `libs/` beside it for PDF import). See `docs/OFFLINE_INSTRUCTIONS.md`.
+Open `index.html` (it is fully self-contained, including the PDF reader). See `docs/OFFLINE_INSTRUCTIONS.md`.
 
 ## Folder
 | Path | Contents |
 |---|---|
 | `index.html` | The complete application (generated) |
-| `libs/pdfjs-embed.js` | PDF.js (Apache-2.0), base64-embedded for offline PDF reading |
+| `libs/pdfjs-embed.js` | Optional build input: PDF.js (Apache-2.0), already embedded inside `index.html` |
 | `src/` | Source: `engine.js` (single calculation engine + data model), `rules.js` (interpretation, diagnosis), `samples.js`, `io.js` (Excel/CSV/PDF/backup), `app-*.js` (UI), `styles.css` |
 | `build.py` | Concatenates `src/` into `index.html` and regenerates `libs/pdfjs-embed.js` |
 | `templates/` | Excel and CSV input templates; industry-benchmark import template |
